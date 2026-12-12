@@ -139,10 +139,13 @@ def delete_wishlist(
     wishlist_id: PositiveInt,
 ):
     profile = request.auth
-    wishlist = WishList.objects.filter(owner=profile, id=wishlist_id).first()
+    wishlist = (WishList.objects.
+                prefetch_related("events").
+                filter(owner=profile, id=wishlist_id).first())
     if wishlist is None:
         raise HttpError(HTTPStatus.NOT_FOUND, "Такого вишлиста нету")
     try:
+        wishlist.events.update(wishlist=None)
         deleted_count, details = wishlist.delete()
     except ProtectedError:
         raise HttpError(
