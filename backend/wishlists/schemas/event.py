@@ -11,6 +11,7 @@ class EventResponse(ModelSchema):
     wishlist_id: PositiveInt | None = Field(default=None, description="ID Вишлиста")
     is_expired: bool = Field(description="Просроченое событие")
     days_left: int | None = Field(description="Осталось дней")
+    is_owner: bool = Field(description="Событие принадлежит текущему пользователю")
 
     class Meta:
         model = Event
@@ -28,6 +29,10 @@ class EventResponse(ModelSchema):
         event_day = obj.starts_at.date()
         diff = (event_day - today).days
         return diff if diff >= 0 else None
+
+    @staticmethod
+    def resolve_is_owner(obj, context):
+        return obj.owner_id == context["request"].auth.pk
 
 
 class EventCreateRequest(Schema):

@@ -317,6 +317,7 @@ def test_list_events_filter_mine(
     body = response.json()
     assert response.status_code == HTTPStatus.OK
     assert [item["id"] for item in body] == [own_event.id]
+    assert body[0]["is_owner"] is True
     assert shared_event.id not in {item["id"] for item in body}
 
 
@@ -345,6 +346,7 @@ def test_list_events_filter_someone(
     body = response.json()
     assert response.status_code == HTTPStatus.OK
     assert [item["id"] for item in body] == [shared_event.id]
+    assert body[0]["is_owner"] is False
     assert own_event.id not in {item["id"] for item in body}
 
 
