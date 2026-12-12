@@ -37,6 +37,22 @@ def test_create_event_happy_path(
 
 
 @pytest.mark.django_db
+def test_create_event_without_wishlist(api_client, profile, auth_headers):
+    response = api_client.post(
+        "/api/events/",
+        headers=auth_headers(profile.telegram_user_id),
+        payload={
+            "title": "без вишлиста",
+            "starts_at": timezone.now().isoformat(),
+        },
+    )
+    body = response.json()
+    assert response.status_code == HTTPStatus.CREATED
+    assert body["wishlist_id"] is None
+    assert Event.objects.get(pk=body["id"]).wishlist_id is None
+
+
+@pytest.mark.django_db
 def test_create_event_wrong_wishlist(
     api_client,
     profile_factory,

@@ -46,7 +46,9 @@ _EVENT_TYPE_FILTERS = {
 )
 def create_event(request: HttpRequest, payload: EventCreateRequest):
     owner = request.auth
-    wishlist = get_object_or_404(WishList, pk=payload.wishlist, owner=owner)
+    wishlist = None
+    if payload.wishlist is not None:
+        wishlist = get_object_or_404(WishList, pk=payload.wishlist, owner=owner)
     event = Event.objects.create(
         title=payload.title,
         owner=owner,
@@ -106,10 +108,11 @@ def update_event(request: HttpRequest, event_id: PositiveInt, payload: EventUpda
     event = get_object_or_404(Event, pk=event_id, owner=owner)
     updates = payload.model_dump(exclude_unset=True)
     if "wishlist" in updates:
-        updates["wishlist"] = get_object_or_404(
-            WishList,
-            pk=updates["wishlist"],
-            owner=owner,
+        wishlist_id = updates["wishlist"]
+        updates["wishlist"] = (
+            None
+            if wishlist_id is None
+            else get_object_or_404(WishList, pk=wishlist_id, owner=owner)
         )
     if updates:
         for attr, value in updates.items():

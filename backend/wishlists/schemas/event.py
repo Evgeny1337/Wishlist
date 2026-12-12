@@ -8,7 +8,7 @@ from wishlists.models import Event
 
 
 class EventResponse(ModelSchema):
-    wishlist_id: PositiveInt = Field(description="ID Вишлиста")
+    wishlist_id: PositiveInt | None = Field(default=None, description="ID Вишлиста")
     is_expired: bool = Field(description="Просроченое событие")
     days_left: int | None = Field(description="Осталось дней")
 
@@ -32,7 +32,7 @@ class EventResponse(ModelSchema):
 
 class EventCreateRequest(Schema):
     title: str = Field(description="Наименование", min_length=1)
-    wishlist: PositiveInt = Field(description="ID Вишлиста")
+    wishlist: PositiveInt | None = Field(default=None, description="ID Вишлиста")
     starts_at: datetime = Field(description="Дата события")
 
 
